@@ -129,7 +129,7 @@ body.hat-edit #agp,body.hat-edit #dtabs{display:none!important}body.hat-edit .dt
 :root[data-theme="dark"] #home{--hc:#27303a;--hbd:#3b4856;--hsh:0 6px 18px rgba(0,0,0,.35);background:linear-gradient(180deg,#1d2530,#1a2128);color:#e6eef5}
 .hin{max-width:1040px;margin:0 auto;padding:0 16px 28px}
 .hbar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:14px 0;flex-wrap:wrap}
-.hbar button{border-radius:999px;padding:7px 16px;background:var(--hc);color:inherit;border:1px solid var(--hbd);box-shadow:none;font-weight:600;cursor:pointer}
+.hbrand{display:flex;align-items:center;gap:10px;margin-right:auto}.hbrand canvas{image-rendering:pixelated;filter:drop-shadow(0 3px 3px rgba(40,70,100,.25))}#hlogo{width:40px;height:40px}#hword{height:44px;width:auto;max-width:60vw}.hbar button{border-radius:999px;padding:7px 16px;background:var(--hc);color:inherit;border:1px solid var(--hbd);box-shadow:none;font-weight:600;cursor:pointer}
 .hbar button:hover{border-color:var(--h1);background:var(--h3);color:#24384d}
 .hhero{position:relative;overflow:hidden;text-align:center;padding:34px 18px 30px;border-radius:28px;margin-bottom:8px;background:radial-gradient(circle at 12% 20%,var(--h2),transparent 45%),radial-gradient(circle at 88% 15%,var(--h3),transparent 45%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3));color:#24384d}
 .hhero img{width:76px;height:76px;image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgba(40,70,100,.25));animation:hbob 2.6s ease-in-out infinite}
@@ -449,7 +449,7 @@ SFLoader.show({cycle:3000});
 <tr><td>H · Space · middle mouse</td><td>Pan the workspace (hand tool · hold and drag · drag). Shift+wheel scrolls sideways</td></tr><tr><td>Drag inside a selection</td><td>Moves it, with Select or Move active (or hold Ctrl with any tool)</td></tr><tr><td>F · 0</td><td>Centre the canvas (keeps zoom) · Fit to window</td></tr><tr><td>[ and ]</td><td>Previous / next seed</td></tr><tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / Redo</td></tr><tr><td>Ctrl+C X V</td><td>Copy · Cut · Paste</td></tr><tr><td>Ctrl+A / Ctrl+D</td><td>Select all / Deselect</td></tr><tr><td>Delete</td><td>Clear selection (or the layer)</td></tr>
 <tr><td>Arrow keys</td><td>Nudge selection (or the layer) 1 pixel</td></tr><tr><td>, and .</td><td>Previous / next frame</td></tr><tr><td>Enter</td><td>Play / stop animation</td></tr></table></div></div>
 <div id="home" role="dialog" aria-label="Home" style="display:block"><div class="hin">
-<div class="hbar"><button id="hcont" style="display:none">← Back to editor</button><button id="himpb">⬆ Open file…</button><input type="file" id="himp" accept=".json,application/json" multiple hidden></div>
+<div class="hbar"><div class="hbrand" role="img" aria-label="Sprite Forge"><canvas id="hlogo" width="16" height="16"></canvas><canvas id="hword" width="1" height="1"></canvas></div><button id="hcont" style="display:none">← Back to editor</button><button id="himpb">⬆ Open file…</button><input type="file" id="himp" accept=".json,application/json" multiple hidden></div>
 <div class="hwarn" id="hwarn">This browser is blocking storage (private window?), so projects can't be saved here. Use File › Save project to download them.</div>
 <div class="hhero"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB+0lEQVR42u1aMUjDQBS9FHGpEtTNoCA6VaHt2EFcBKE4CS4iCNIOToo4usVRpM4RJ+lScFEEQZDi4NChFSROoihxs1rcRNDV/8U7jruGQt/bfi+5uzz+e/3/EkdoYrh/7Pt3/PLx4IgOgu7+EqLLAQK6nQBHV1PlHB1fuqZx3J5guj9IAAR0OXpUmgp9TzpBWURMc/R+DlOPUO2vcRYhA0AACDDwAA6uqVRunsVZEof5uvR+lUeowDX/+ZZlV8ADQAAIaGcv0NikHtA7UNda8PbmmcRT6RGj8a8oYdSbQAIgAHWAHnQ1z8E1beoZIq3Xm+A8ABIAAXbPA1QIkiGJtwqvJG7tTxt5hLt+ReJacoh5giv1BEgABMAD4sXuAdVoUaSszocMAAEgwK4H8Fpct7ZfnFsmceX8SHr93zM+vV6Er/dYOUEGgAAQ8D8cVS/A37dn8p5VDbsL20YP0Dre0Vo/s3eKDAABIEDiASpP8L0mGR8fHTTagFfcMLo/CkrScXwjBAmAALt1ANdUpwPvBiEBEGB2HnD/1GS/yP/3uWcE7xexPtDl3SwyAASAAIsewGt9X8h7AV4nhP4KiVXf+PDeYGKyRifso2d+1cIa9QBkAAgAAW09D1CheqjX38+slto6H3oBSAAEmHmALnQ9Q6VR2/MhA0AACCD4AWYLr2tvc4OdAAAAAElFTkSuQmCC" alt=""><h1>What will you create today?</h1><p>Welcome to Sprite Forge. Pick a canvas, pick up where you left off, or start from a friendly face.</p>
 <div class="hbtns"><button class="pri" id="hq1">✨ New 16 × 16 sprite</button><button id="hq2">🎲 Surprise me</button></div></div>
@@ -705,6 +705,7 @@ const roleOf=c=>c&&c[0]!=='#'?c.split('|')[0]:null;
 let USER=[],OVR={},HATUSER=[],HATOVR={};
 const getPreset=id=>OVR[id]||USER.find(p=>p.id===id)||null;
 const allChar=()=>[...BUILTIN,...USER.filter(p=>p.type==='char').map(p=>p.id)];
+const randPool=()=>[...BUILTIN,...USER.filter(p=>p.type==='char'&&!p.id.startsWith('H_')&&(p.n||16)===16).map(p=>p.id)];
 const labelOf=id=>{const p=getPreset(id);return p?p.name:pname(id)};
 const HEADGLS='GHI';
 /* turn any preset (built-in art or one you saved) into clean parts */
@@ -719,8 +720,8 @@ function partGrid(id,dep=0){const p=getPreset(id);
   if(r==='k')g[i]='s'}
  if(p&&p.o&&p.o.hat)hatIdx(p.o,16).forEach(i=>{g[i]=base[i]});
  return g}
-function sampleDefaults(n){const p=getPreset(n);if(p&&p.o){const o=p.o;return{eye:o.eye,shine:o.shine,shirt:o.shirt,trim:o.trim,pants:o.pants,gl:o.glc,hair:o.hair,hat:o.hat,hatStyle:o.hatStyle||'cap',hatc:o.hatc,band:o.band}}
- const d=CHD[n];return{eye:d.eye,shine:d.shine||eyeShine(d.eye),shirt:d.shirt,trim:d.trim||toneLite(d.shirt),pants:d.pants,gl:d.gl,hair:'#363636',hat:n===HATSRC,hatStyle:'cap',hatc:'#474da0',band:'#ffd65c'}}
+function sampleDefaults(n){const p=getPreset(n);if(p&&p.o){const o=p.o,f=sampleDefaults('P08');return{eye:o.eye||f.eye,shine:o.shine||(o.eye?eyeShine(o.eye):f.shine),shirt:o.shirt||f.shirt,trim:o.trim||(o.shirt?toneLite(o.shirt):f.trim),pants:o.pants||f.pants,gl:o.glc,hair:o.hair||f.hair,hat:o.hat,hatStyle:o.hatStyle||'cap',hatc:o.hatc||f.hatc,band:o.band||f.band}}
+ const d=CHD[n]||CHD.P08;return{eye:d.eye,shine:d.shine||eyeShine(d.eye),shirt:d.shirt,trim:d.trim||toneLite(d.shirt),pants:d.pants,gl:d.gl,hair:'#363636',hat:n===HATSRC,hatStyle:'cap',hatc:'#474da0',band:'#ffd65c'}}
 const strandCell=(x,y)=>(y>=11&&y<=13&&x<=2)||(y>=11&&y<=12&&x===3);
 const BASECACHE={};
 /* the untouched built-in art, with a role behind every pixel */
@@ -743,7 +744,7 @@ function buildChar16(o){
  if(o.glasses){const Gs=CHD[o.glasses].g;for(let y=4;y<=10;y++)for(let x=3;x<=14;x++)if(HEADGLS.includes(Gs[y][x]))W[y*16+x]=Gs[y][x]}
  return{W,M:charColors(o)}}
 const pick=(r,a)=>a[r()*a.length|0];
-function randChar(seed){const r=rng(seed),head=pick(r,allChar()),body=pick(r,allChar()),sd=sampleDefaults(pick(r,BUILTIN)),sb=sampleDefaults(body),
+function randChar(seed){const r=rng(seed),pool=randPool(),head=pick(r,pool),body=pick(r,pool),sd=sampleDefaults(pick(r,BUILTIN)),sb=sampleDefaults(body),
  o={head,body,skin:r()<.5?0:1,blush:r()<.8,glasses:r()<.35?pick(r,GLS):null,hat:r()<.25,hatStyle:'cap',hatc:'#474da0',band:'#ffd65c'};
  if(o.hat){o.hatStyle=pick(r,allHatIds());[o.hatc,o.band]=hatDef(o.hatStyle).c;if(r()<.4){o.hatc=h2(r()*360,.4+r()*.35,.5+r()*.35)}}
  o.hair=r()<.62?'#363636':h2(r()*360,.3+r()*.3,.3+r()*.25);
@@ -1432,9 +1433,21 @@ function fromSeed(sd){wl({kind:'penguin'},()=>fromSeed0(sd))}
 /* white cat with a pink collar, drawn like the favicon cat (same pose and outline), opens as a plain editable 16x16 sprite */
 const WCAT_ROWS=["...A.........A..","..ABA.......ABA.",".ACCBAA....ACBA.",".ABDDCBAAAACDBA.","..ADCCCECECEBA..","..ACCCCCCEECCBA.",".ACCCCFGCCCCGFBA",".ACCCCFFCCCCFFBA",".AEECCHFCDDCFHBA",".ABCCDDCIIIICDDA","..AJBBBBKKKKBBA.",".ABAAAAAAAAAAA..",".AJAABLLLLLLLA..",".ABJBACEBKMIBA..","..AAAKKKAAKKKA..",".....AAA..AAA..."],
  WCAT_PAL={A:'#1a0d21',B:'#c9c4d6',C:'#f7f3ef',D:'#f4a6b4',E:'#e2dde8',F:'#8b9b12',G:'#ffffff',H:'#e0e26e',I:'#ffffff',J:'#9a95ad',K:'#e6e0ea',L:'#ff6fb5',M:'#ffd65c'};
-const wcatCells=()=>{const a=Array(256).fill(null);WCAT_ROWS.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')a[y*16+x]=WCAT_PAL[ch]}));return a};
-function fromWhiteCat0(){const d=blank(16,'White_cat');d.fr[0].layers[0].px=wcatCells();openDoc(d,()=>{TABS[TA].pid=uid();saveActive(true)})}
-function fromWhiteCat(){wl({kind:'cat'},()=>fromWhiteCat0())}
+const OCAT_PAL={A:'#1a0d21',B:'#c04621',C:'#f0903c',D:'#ea7f6d',E:'#c4611f',F:'#8b9b12',G:'#ffffff',H:'#e0e26e',I:'#ffe2b8',J:'#9d280f',K:'#dbab91',L:'#5b36dd',M:'#ffd65c'};
+const wcatCells=(pal=WCAT_PAL)=>{const a=Array(256).fill(null);WCAT_ROWS.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')a[y*16+x]=pal[ch]}));return a};
+const ocatCells=()=>wcatCells(OCAT_PAL);
+function fromCatPx0(name,cells){const d=blank(16,name);d.fr[0].layers[0].px=cells();openDoc(d,()=>{TABS[TA].pid=uid();saveActive(true)})}
+function fromWhiteCat(){wl({kind:'cat'},()=>fromCatPx0('White_cat',wcatCells))}
+function fromOrangeCat(){wl({kind:'cat'},()=>fromCatPx0('Orange_cat',ocatCells))}
+/* Sprite Forge wordmark: a small 5x7 pixel font drawn in the logo cat's colours (orange fill, darker orange underside, dark outline) */
+(function(){const G={S:['.####','#....','#....','.###.','....#','....#','####.'],P:['####.','#...#','#...#','####.','#....','#....','#....'],R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#'],I:['###','.#.','.#.','.#.','.#.','.#.','###'],T:['#####','..#..','..#..','..#..','..#..','..#..','..#..'],E:['#####','#....','#....','####.','#....','#....','#####'],F:['#####','#....','#....','####.','#....','#....','#....'],O:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],G:['.####','#....','#....','#.###','#...#','#...#','.###.']};
+ const c=document.getElementById('hword'),l=document.getElementById('hlogo');if(!c||!l)return;
+ const txt='SPRITE FORGE',cells=new Set();let x=2;
+ [...txt].forEach(ch=>{if(ch===' '){x+=3;return}const g=G[ch];g.forEach((row,y)=>[...row].forEach((v,i)=>{if(v==='#')cells.add((x+i)+','+(y+2))}));x+=g[0].length+1});
+ const w=x+1,h=7+4;c.width=w;c.height=h;const g=c.getContext('2d'),has=(a,b)=>cells.has(a+','+b);
+ for(let b=0;b<h;b++)for(let a=0;a<w;a++){if(has(a,b)){g.fillStyle=has(a,b+1)?'#f0903c':'#c04621';g.fillRect(a,b,1,1)}}
+ for(let b=0;b<h;b++)for(let a=0;a<w;a++){if(has(a,b))continue;let o=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(has(a+dx,b+dy))o=true;if(o){g.fillStyle='#1a0d21';g.fillRect(a,b,1,1)}}
+ const lg=l.getContext('2d');ocatCells().forEach((col,i)=>{if(col){lg.fillStyle=col;lg.fillRect(i%16,i>>4,1,1)}})})();
 async function openProj(id){const i=TABS.findIndex(t=>t.pid===id);if(i>=0){tabSwitch(i);hideHome();return}
  let r=null;try{r=await idb('readonly',s=>s.get(id))}catch(e){}if(!r)return;let d=null;try{d=JSON.parse(r.doc)}catch(e){}
  if(!validDoc(d))return toast('Could not open this project');openDoc(d,()=>{TABS[TA].pid=id;TABS[TA].last=r.doc})}
@@ -1456,6 +1469,7 @@ async function renderHome(){
  let gp=ht;const secT=t=>{const g=document.createElement('div'),h=document.createElement('div');g.className='hgrp';h.className='hgt';h.textContent=t;gp=document.createElement('div');gp.className='hgi';g.append(h,gp);ht.append(g)};
  try{const ch=entries('char'),cp=id=>ch.find(p=>p.id===id);secT('Characters');['P08','P14'].forEach(id=>{const p=cp(id);if(p)gp.append(card(thumb(p),p.name,'Character',()=>fromTemplate('char',p)))});
   secT('Cats');{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');wcatCells().forEach((col,i)=>{if(col){g.fillStyle=col;g.fillRect(i%16,i>>4,1,1)}});gp.append(card(c,'White cat','Cat',fromWhiteCat))}
+  {const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');ocatCells().forEach((col,i)=>{if(col){g.fillStyle=col;g.fillRect(i%16,i>>4,1,1)}});gp.append(card(c,'Orange cat','Sprite Forge logo',fromOrangeCat))}
   secT('Dogs');[0,5].forEach(i=>{const n=Object.keys(BREEDS.dog)[i];if(n)addPet('dog',n)});
   secT('Birds');pick2(Object.keys(BREEDS.bird)).forEach(n=>addPet('bird',n));
   secT('Frogs');pick2(Object.keys(BREEDS.frog)).forEach(n=>addPet('frog',n));
