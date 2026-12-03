@@ -569,10 +569,14 @@ function pasteSel(){if(!clip)return toast('Nothing copied yet');snap();sync();co
 function embedTo(a,from,to,center){const o=Array(to*to).fill(null),ox=(to-from)>>1,oy=center?(to-from)>>1:to-from;for(let y=0;y<from;y++)for(let x=0;x<from;x++){const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<to&&Y<to)o[Y*to+X]=a[y*from+x]}return o}
 const embed=(w,n)=>embedTo(w,16,n,true);
 const embedPet=(w,n)=>embedTo(w,16,n,true);
-function applySize(n){N=n;Z=Math.floor(512/N);cv.width=cv.height=N*Z;$('m1').width=$('m1').height=N;const r=document.documentElement.style;r.setProperty('--n',N);
+function applySize(n){autoBig=autoNow&&n===32;autoNow=false;N=n;Z=Math.floor(512/N);cv.width=cv.height=N*Z;$('m1').width=$('m1').height=N;const r=document.documentElement.style;r.setProperty('--n',N);
  $('csz').value=N;$('sbd').textContent=N+' × '+N;if($('szi'))szInfo();fitZoom()}
 function resizeDoc(n,center=true){if(n===N)return;flush();frames.forEach(f=>f.layers.forEach(l=>{l.px=embedTo(l.px,N,n,center);l.W=l.W&&embedTo(l.W,N,n,center)}));sel=null;applySize(n);load();render();tlUI()}
-function hatRoom(){if(N<32&&($('c_hats').value!=='cap')){snap();resizeDoc(32,true);toast('Canvas set to 32×32 so the hat has room')}}
+/* any hat puts the sprite on a 32×32 canvas so the whole hat has room; a canvas that grew this way goes back to 16×16 when a sprite without a hat is generated */
+let autoBig=false,autoNow=false;
+function hatFit(style,dx,dy,snapIt){if(N>=32||!hatDef(style||'cap'))return false;if(snapIt)snap();autoNow=true;resizeDoc(32,true);toast('Canvas set to 32×32 so the hat has room');return true}
+function hatShrink(){if(autoBig&&N===32){resizeDoc(16,true);toast('No hat, so the canvas is back to 16×16')}}
+function hatRoom(){hatFit($('c_hats').value,0,0,true)}
 function structural(fn){if(HE){toast('Close the hat editor first');return}stopPlay();snap();fn();load();render();tlUI()}
 const nextName=()=>{let n=1;const names=frames[0].layers.map(l=>l.name);while(names.includes('Layer '+n))n++;return 'Layer '+n};
 const blankL=(name,vis)=>({name,vis,px:Array(N*N).fill(null),W:null,CM:null,kind:'art'});
@@ -994,7 +998,7 @@ function setCharUI(o){$('c_head').value=o.head;$('c_body').value=o.body;setSkin(
  $('c_hat').checked=!!o.hat;$('c_hats').value=hatDef(o.hatStyle)?o.hatStyle:'cap';$('c_hatc').value=o.hatc||'#474da0';$('c_band').value=o.band||'#ffd65c';
  $('c_hair').value=o.hair;$('c_eye').value=o.eye;$('c_shine').value=o.shine;$('c_shirt').value=o.shirt;$('c_trim').value=o.trim;$('c_pants').value=o.pants}
 /* redraw=true: rebuild from parts. false: only recolour what's on the canvas */
-function applyChar(redraw){begin();const o=charFromUI();OO=o;
+function applyChar(redraw){{const o0=charFromUI();if(redraw||!W||kind!=='char'){if(o0.hat)hatFit(o0.hatStyle,0,0,false);else hatShrink()}}begin();const o=charFromUI();OO=o;
  if(redraw||!W||kind!=='char'){const r=buildChar(o);W=r.W;kind='char';paintW(r.M)}else{sync();paintW(charColors(o))}note()}
 function note(){$('chn').textContent=kind==='char'&&W&&W.some(c=>/^[0-9]/.test(c||''))?'This hair/face style has fixed accent pixels (clip, earring, mark) that keep their original colours.':''}
 /* add or remove one layer (glasses, blush, hat) without redrawing everything */
@@ -1080,8 +1084,7 @@ fillSel($('p_pat'),PPAT,cap);fillSel($('p_tail'),PTAIL,cap);
 function applyPetHat(Wn,o,n){const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=((n-16)>>1)+PET_HAT[o.sp||'cat'][0],oy=((n-16)>>1)+PET_HAT[o.sp||'cat'][1];
  hatCells(H).forEach(([x,y,v])=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)Wn[Y*n+X]=v==='N'?'j':v})}
 /* make sure a tall hat (ears, wizard, crown) has canvas above the pet */
-function petHatRoom(){if(N>=32)return;const H=hatDef($('p_hats').value);if(!H)return;let top=0;hatCells(H).forEach(c=>{top=Math.min(top,c[1]+PET_HAT[petSp()][1])});
- if(top<0){resizeDoc(32,true);toast('Canvas set to 32×32 so the hat has room')}}
+function petHatRoom(){const d=PET_HAT[petSp()]||[0,1];hatFit($('p_hats').value,d[0],d[1],false)}
 function setPetHatUI(o){$('p_hat').checked=!!o.hat;$('p_hats').value=hatDef(o.hatStyle)?o.hatStyle:'cap';$('p_hatc').value=o.hatc||'#474da0';$('p_band').value=o.band||'#ffd65c'}
 const petBreedMem={cat:'',dog:''};
 SPS.forEach(k=>{const b=document.createElement('button');b.className='skb'+(k==='cat'?' on':'');b.id='p_'+k;b.dataset.sp=k;b.textContent=SPN[k];b.style.flex='1 1 70px';$('p_sps').appendChild(b)});
@@ -1097,7 +1100,7 @@ function petFromUI(){return{sp:petSp(),ears:$('p_ears').value,muzzle:$('p_muz').
  light:$('p_light').value,eye:$('p_eye').value,collar:$('p_collar').checked,collarC:$('p_collarc').value,tongue:TONGUE_SP.includes(petSp())&&$('p_tongue').checked,blush:$('p_blush').checked,seed:petSeedV,
  hat:$('p_hat').checked,hatStyle:$('p_hats').value,hatc:$('p_hatc').value,band:$('p_band').value}}
 function setPetUI(b){$('p_ears').value=b.ears;$('p_muz').value=b.muzzle;$('p_pat').value=b.pat;$('p_tail').value=b.tail;$('p_fur').value=b.fluff||0;$('p_base').value=b.base;$('p_mark').value=b.mark;$('p_mark2').value=b.mark2||'#2b2530';$('p_light').value=b.light;$('p_eye').value=b.eye}
-function applyPet(redraw){begin();const o=petFromUI();OO=o;if(o.hat&&(redraw||!W||kind!=='pet'))petHatRoom();
+function applyPet(redraw){begin();const o=petFromUI();OO=o;if(o.hat&&(redraw||!W||kind!=='pet'))petHatRoom();else if(!o.hat&&redraw)hatShrink();
  if(redraw||!W||kind!=='pet'){const r=buildPet(o);W=embedPet(r.W,N);if(o.hat)applyPetHat(W,o,N);kind='pet';paintW(r.M)}else{sync();paintW(petColors(o))}}
 const petShape=()=>{$('p_breed').value='';applyPet(true)};
 ['p_ears','p_muz','p_pat','p_tail','p_fur','p_tongue','p_blush','p_collar'].forEach(i=>$(i).onchange=petShape);
@@ -1426,6 +1429,12 @@ function newBlank(n){wl({kind:'plain'},()=>newBlank0(n))}
 function fromTemplate(type,p){wl({kind:type==='char'?'char':(p&&p.o&&p.o.sp)||'plain'},()=>fromTemplate0(type,p))}
 function fromBreed(sp,n){wl({kind:sp},()=>fromBreed0(sp,n))}
 function fromSeed(sd){wl({kind:'penguin'},()=>fromSeed0(sd))}
+/* white cat with a pink collar, drawn like the favicon cat (same pose and outline), opens as a plain editable 16x16 sprite */
+const WCAT_ROWS=["...A.........A..","..ABA.......ABA.",".ACCBAA....ACBA.",".ABDDCBAAAACDBA.","..ADCCCECECEBA..","..ACCCCCCEECCBA.",".ACCCCFGCCCCGFBA",".ACCCCFFCCCCFFBA",".AEECCHFCDDCFHBA",".ABCCDDCIIIICDDA","..AJBBBBKKKKBBA.",".ABAAAAAAAAAAA..",".AJAABLLLLLLLA..",".ABJBACEBKMIBA..","..AAAKKKAAKKKA..",".....AAA..AAA..."],
+ WCAT_PAL={A:'#1a0d21',B:'#c9c4d6',C:'#f7f3ef',D:'#f4a6b4',E:'#e2dde8',F:'#8b9b12',G:'#ffffff',H:'#e0e26e',I:'#ffffff',J:'#9a95ad',K:'#e6e0ea',L:'#ff6fb5',M:'#ffd65c'};
+const wcatCells=()=>{const a=Array(256).fill(null);WCAT_ROWS.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')a[y*16+x]=WCAT_PAL[ch]}));return a};
+function fromWhiteCat0(){const d=blank(16,'White_cat');d.fr[0].layers[0].px=wcatCells();openDoc(d,()=>{TABS[TA].pid=uid();saveActive(true)})}
+function fromWhiteCat(){wl({kind:'cat'},()=>fromWhiteCat0())}
 async function openProj(id){const i=TABS.findIndex(t=>t.pid===id);if(i>=0){tabSwitch(i);hideHome();return}
  let r=null;try{r=await idb('readonly',s=>s.get(id))}catch(e){}if(!r)return;let d=null;try{d=JSON.parse(r.doc)}catch(e){}
  if(!validDoc(d))return toast('Could not open this project');openDoc(d,()=>{TABS[TA].pid=id;TABS[TA].last=r.doc})}
@@ -1446,7 +1455,7 @@ async function renderHome(){
  const addPet=(sp,n)=>{const t=petTpl(sp,n);gp.append(card(t.c,n,sp[0].toUpperCase()+sp.slice(1),()=>fromBreed(sp,n)))};
  let gp=ht;const secT=t=>{const g=document.createElement('div'),h=document.createElement('div');g.className='hgrp';h.className='hgt';h.textContent=t;gp=document.createElement('div');gp.className='hgi';g.append(h,gp);ht.append(g)};
  try{const ch=entries('char'),cp=id=>ch.find(p=>p.id===id);secT('Characters');['P08','P14'].forEach(id=>{const p=cp(id);if(p)gp.append(card(thumb(p),p.name,'Character',()=>fromTemplate('char',p)))});
-  secT('Cats');[3,4].forEach(i=>{const n=Object.keys(BREEDS.cat)[i];if(n)addPet('cat',n)});
+  secT('Cats');{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');wcatCells().forEach((col,i)=>{if(col){g.fillStyle=col;g.fillRect(i%16,i>>4,1,1)}});gp.append(card(c,'White cat','Cat',fromWhiteCat))}
   secT('Dogs');[0,5].forEach(i=>{const n=Object.keys(BREEDS.dog)[i];if(n)addPet('dog',n)});
   secT('Birds');pick2(Object.keys(BREEDS.bird)).forEach(n=>addPet('bird',n));
   secT('Frogs');pick2(Object.keys(BREEDS.frog)).forEach(n=>addPet('frog',n));
