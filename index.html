@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sprite Forge</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB+0lEQVR42u1aMUjDQBS9FHGpEtTNoCA6VaHt2EFcBKE4CS4iCNIOToo4usVRpM4RJ+lScFEEQZDi4NChFSROoihxs1rcRNDV/8U7jruGQt/bfi+5uzz+e/3/EkdoYrh/7Pt3/PLx4IgOgu7+EqLLAQK6nQBHV1PlHB1fuqZx3J5guj9IAAR0OXpUmgp9TzpBWURMc/R+DlOPUO2vcRYhA0AACDDwAA6uqVRunsVZEof5uvR+lUeowDX/+ZZlV8ADQAAIaGcv0NikHtA7UNda8PbmmcRT6RGj8a8oYdSbQAIgAHWAHnQ1z8E1beoZIq3Xm+A8ABIAAXbPA1QIkiGJtwqvJG7tTxt5hLt+ReJacoh5giv1BEgABMAD4sXuAdVoUaSszocMAAEgwK4H8Fpct7ZfnFsmceX8SHr93zM+vV6Er/dYOUEGgAAQ8D8cVS/A37dn8p5VDbsL20YP0Dre0Vo/s3eKDAABIEDiASpP8L0mGR8fHTTagFfcMLo/CkrScXwjBAmAALt1ANdUpwPvBiEBEGB2HnD/1GS/yP/3uWcE7xexPtDl3SwyAASAAIsewGt9X8h7AV4nhP4KiVXf+PDeYGKyRifso2d+1cIa9QBkAAgAAW09D1CheqjX38+slto6H3oBSAAEmHmALnQ9Q6VR2/MhA0AACCD4AWYLr2tvc4OdAAAAAElFTkSuQmCC">
+<script>var t='light';try{t=localStorage.getItem('sf.theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t)</script>
 <style>
 :root{--bg:#ecebe6;--pn:#fff;--tx:#222;--mu:#777;--bd:#c9c7c0;--ac:#d9480f;--ab:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1920;--pn:#27242f;--tx:#eee;--mu:#9a96a6;--bd:#443f50;--ac:#ff8a4c;--ab:#1b1920;color-scheme:dark}}
@@ -254,7 +255,15 @@ input:focus,select:focus,button:focus-visible{outline:2px solid color-mix(in srg
 .hsnd{position:absolute;top:12px;right:14px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.75);color:#24384d;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(40,70,100,.18)}
 .hsnd:hover{background:#fff}
 .hsnd svg{display:block;margin:auto}
-.hswp{right:56px}
+#home .hsnd{color:#24384d}.hswp{right:56px}.hthm{right:98px}
+.hthm.pop svg{animation:themepop .6s cubic-bezier(.34,1.56,.64,1)}
+#themeb{display:flex;align-items:center;gap:6px;padding:0 10px;cursor:pointer}#themeb svg{display:block}#themeb span{font-size:11px}
+#themeb.pop svg{animation:themepop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes themepop{0%{transform:rotate(-120deg) scale(.3);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+html.themefx,html.themefx *,html.themefx *::before,html.themefx *::after{transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease,fill .5s ease,stroke .5s ease!important}
+@media (prefers-reduced-motion:reduce){#themeb.pop svg{animation:none}}
 </style></head><body>
 <div id="ld" role="status" aria-live="polite" aria-label="Loading Sprite Forge"><canvas id="ldc"></canvas><div class="ldt" id="ldt">Preparing your project…</div><div class="lds" id="lds"></div></div>
 <script>
@@ -267,7 +276,7 @@ cv.width=cv.height=S*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAT={n:16,cells:Array(256).fill(null)};ROWS.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')CAT.cells[y*16+x]=PAL[ch.charCodeAt(0)-65]}));
 let seed=11;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
-let PX=[],PT=[],C=14,OX=48,OY=40,GW=224,GH=224,W=16,H=16;
+let PX=[],PT=[],LT=[],C=14,OX=48,OY=40,GW=224,GH=224,W=16,H=16;
 function build(sp){
  const n=sp.n,cs=sp.cells;let x0=n,y0=n,x1=-1,y1=-1,tot=0;
  cs.forEach((c,i)=>{if(c){tot++;const x=i%n,y=(i/n)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}});
@@ -276,7 +285,21 @@ function build(sp){
  seed=11;PX=[];PT=[];const pp=Math.min(.4,110/tot);
  cs.forEach((col,i)=>{if(!col)return;const x=i%n-x0,y=((i/n)|0)-y0,s=(H-1-y)/Math.max(1,H-1)*.6+rnd()*.05+x/W*.015,o={x,y,col,s,land:s+.075};
   if(rnd()<pp)o.p={vx:(rnd()-.5)*110,vy:-(40+rnd()*80),col:rnd()<.5?'#ffffff':col,sz:2+rnd()*2.5};PX.push(o)});
- for(let i=0;i<18;i++){const a=i/18*Math.PI*2;PT.push({a,sp:120+rnd()*60,col:['#ffffff','#ffd65c','#c1e0e0','#dce7d6'][i%4],sz:3+rnd()*3})}}
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2;PT.push({a,sp:120+rnd()*60,col:['#ffffff','#ffd65c','#c1e0e0','#dce7d6'][i%4],sz:3+rnd()*3})}
+ LT=PX.map(o=>o.land).sort((a,b)=>a-b)}
+/* loading sounds: tiny synth blips in time with the animation. They only play once the person has used the page, and follow the cat's sound toggle. */
+let AC=null,quiet=false,lastTick=0,lp=0,lastCyc=-1,ev={};
+function snd(){if(quiet||reduce)return null;try{if(!AC){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return null;AC=new(window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
+function tn(type,f0,f1,dur,vol,delay){const a=snd();if(!a)return;try{const t=a.currentTime+(delay||0),o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+.008);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+const SC=[392,440,523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5];
+function loadSfx(u,el,now){
+ const cy=Math.floor(el/cyc);if(cy!==lastCyc){lastCyc=cy;ev={};lp=0}
+ const was=lp;while(lp<LT.length&&LT[lp]<=u)lp++;
+ if(lp>was&&now-lastTick>55){lastTick=now;const f=SC[Math.min(9,Math.floor(u/.7*10))];tn('triangle',f,f,.05,.02)}   /* each pixel dropping in: a rising scale */
+ if(u>=.70&&!ev.pop){ev.pop=1;tn('sine',520,150,.14,.07);[1046.5,1318.5,1568,2093].forEach((f,i)=>tn('triangle',f,f,.1,.028,.04+i*.05))}   /* squash + sparkle burst */
+ if(u>=.80&&!ev.h1){ev.h1=1;tn('square',330,620,.09,.02)}
+ if(u>=.865&&!ev.h2){ev.h2=1;tn('square',392,740,.09,.02)}
+ if(u>=.93&&!ev.out){ev.out=1;tn('sine',900,220,.3,.03)}}
 const eb=p=>{const c1=3.2,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)},eo=p=>1-Math.pow(1-p,3);
 const PUN={
 plain:['Pixel by pixel, it all adds up','Getting all our pixels in a row','Making sure no pixel is left behind','Zooming in on greatness, bit by bit','This won\u2019t take a byte','Sharpening every last pixel','Un-bit-lievable progress','Making every pixel feel grid-ateful','Stacking bits and bytes','Palette cleansing, almost ready','Dotting the i\u2019s (and the pixels)','Pixel perfect, give or take a few'],
@@ -294,7 +317,7 @@ const NOUN={cat:'cat',dog:'dog',bird:'bird',bunny:'bunny',frog:'frog',iguana:'ig
 let t0=0,cyc=3000,run=false,done=false,lab=false,pi=-1,hideT=0,off=0,puns=PUN.plain;
 function frame(now){
  if(!run)return;
- const el=now-t0,u=(el%cyc)/cyc,T=cyc/1000,gy=OY+GH;
+ const el=now-t0,u=(el%cyc)/cyc,T=cyc/1000,gy=OY+GH;loadSfx(u,el,now);
  g.clearRect(0,0,S,S);
  const ga=Math.min(1,u/.05)*(u>.93?Math.max(0,1-(u-.93)/.07):1);
  g.fillStyle='rgba(20,40,70,'+(.22*ga)+')';
@@ -318,12 +341,12 @@ function frame(now){
   x=OX+o.x*C+C/2+q.vx*dt,y=OY+o.y*C+C/2+q.vy*dt+110*dt*dt,z=q.sz*(1-k);g.globalAlpha=1-k;g.fillStyle=q.col;g.fillRect(x-z/2,y-z/2,z,z)}
  const kb=(u-.70)/.14;if(kb>0&&kb<1){const dt=(u-.70)*T;PT.forEach(p=>{const d=p.sp*dt,x=S/2+Math.cos(p.a)*d,y=OY+GH/2+Math.sin(p.a)*d,z=p.sz*(1-kb);g.globalAlpha=1-kb;g.fillStyle=p.col;g.fillRect(x-z/2,y-z/2,z,z)})}
  g.globalAlpha=1;
- if(lab){const i=Math.floor(el/1100+off)%puns.length;if(i!==pi){pi=i;sub.textContent=puns[i];sub.style.animation='none';sub.offsetWidth;sub.style.animation=''}}
+ if(lab){const i=Math.floor(el/1100+off)%puns.length;if(i!==pi){if(pi>=0)tn('sine',880,1175,.06,.02);pi=i;sub.textContent=puns[i];sub.style.animation='none';sub.offsetWidth;sub.style.animation=''}}
  if(done&&u>=.93&&el>=cyc*.9&&!hideT){ld.classList.add('out');hideT=setTimeout(()=>{ld.style.display='none';run=false},380)}
  requestAnimationFrame(frame)}
 function staticSprite(){g.clearRect(0,0,S,S);PX.forEach(o=>{g.fillStyle=o.col;g.fillRect(OX+o.x*C,OY+o.y*C,C+.6,C+.6)})}
 window.SFLoader={
- show(o){o=o||{};clearTimeout(hideT);hideT=0;done=false;lab=!!o.label;cyc=o.cycle||3000;pi=-1;
+ show(o){o=o||{};quiet=false;try{quiet=localStorage.getItem('sf.catmute')==='1'}catch(e){}lastCyc=-1;clearTimeout(hideT);hideT=0;done=false;lab=!!o.label;cyc=o.cycle||3000;pi=-1;
   const kind=PUN[o.kind]?o.kind:'plain';puns=PUN[kind];off=Math.random()*puns.length|0;
   ttl.textContent=o.title||(kind==='plain'?'Preparing your project\u2026':'Preparing your '+NOUN[kind]+'\u2026');
   build(o.sprite||CAT);ld.classList.toggle('lab',lab);ld.style.display='flex';ld.classList.remove('out');t0=performance.now();
@@ -333,7 +356,7 @@ window.SFLoader={
 SFLoader.show({cycle:3000});
 })();
 </script>
-<div id="mb"><div class="mi" id="homeb" title="Projects and templates">⌂ Home</div><div class="mi" data-m="File">File</div><div class="mi" data-m="Edit">Edit</div><div class="mi" data-m="Sprite">Sprite</div><div class="mi" data-m="Layer">Layer</div><div class="mi" data-m="Frame">Frame</div><div class="mi" data-m="Select">Select</div><div class="mi" data-m="View">View</div><div class="mi" data-m="Help">Help</div><span class="grow"></span></div>
+<div id="mb"><div class="mi" id="homeb" title="Projects and templates">⌂ Home</div><div class="mi" data-m="File">File</div><div class="mi" data-m="Edit">Edit</div><div class="mi" data-m="Sprite">Sprite</div><div class="mi" data-m="Layer">Layer</div><div class="mi" data-m="Frame">Frame</div><div class="mi" data-m="Select">Select</div><div class="mi" data-m="View">View</div><div class="mi" data-m="Help">Help</div><span class="grow"></span><div class="mi" id="themeb" role="button" tabindex="0"></div></div>
 <div id="mnu" role="menu"></div>
 <div id="opt"><label>Name <input id="spn" value="sprite" maxlength="24" aria-label="Sprite name"></label><label>Canvas <select id="csz" aria-label="Canvas size"><option value="16">16 × 16</option><option value="24">24 × 24</option><option value="32">32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select></label><label>BG <select id="bgs" aria-label="Transparent background shade"><option value="0">Light</option><option value="1">Medium</option><option value="2">Dark</option></select></label><span class="zoomc">Zoom <button id="zout" title="Zoom out (-)">−</button><button id="zl" title="Click to fit the window">2400%</button><button id="zin" title="Zoom in (+)">+</button><button id="zfit" title="Fit to window (0)">Fit</button></span><span class="grow"></span><span>Tool: <b id="tn">Pencil</b></span><button id="hlp">? Shortcuts</button></div>
 <div id="wrk">
@@ -583,7 +606,11 @@ function applySize(n){autoBig=autoNow&&n===32;autoNow=false;N=n;Z=Math.floor(512
 function resizeDoc(n,center=true){if(n===N)return;flush();frames.forEach(f=>f.layers.forEach(l=>{l.px=embedTo(l.px,N,n,center);l.W=l.W&&embedTo(l.W,N,n,center)}));sel=null;applySize(n);load();render();tlUI()}
 /* any hat puts the sprite on a 32×32 canvas so the whole hat has room; a canvas that grew this way goes back to 16×16 when a sprite without a hat is generated */
 let autoBig=false,autoNow=false;
-function hatFit(style,dx,dy,snapIt){if(N>=32||!hatDef(style||'cap'))return false;if(snapIt)snap();autoNow=true;resizeDoc(32,true);toast('Canvas set to 32×32 so the hat has room');return true}
+function hatFits(style,dx,dy,n){const H=hatDef(style||'cap');if(!H)return true;const ox=((n-16)>>1)+(dx||0),oy=((n-16)>>1)+(dy||0);return hatCells(H).every(([x,y])=>x+ox>=0&&y+oy>=0&&x+ox<n&&y+oy<n)}
+/* a hat that sits inside the canvas you already have (caps, flat caps, headphones...) never changes the canvas size */
+function hatFit(style,dx,dy,snapIt){if(!hatDef(style||'cap'))return false;
+ if(hatFits(style,dx,dy,N)){if(autoBig&&N===32&&hatFits(style,dx,dy,16)){autoBig=false;resizeDoc(16,true);toast('This hat fits in 16×16, so the canvas is back to 16×16')}return false}
+ if(N>=32)return false;if(snapIt)snap();autoNow=true;resizeDoc(32,true);toast('Canvas set to 32×32 so this hat has room');return true}
 function hatShrink(){if(autoBig&&N===32){resizeDoc(16,true);toast('No hat, so the canvas is back to 16×16')}}
 function hatRoom(){hatFit($('c_hats').value,0,0,true)}
 function structural(fn){if(HE){toast('Close the hat editor first');return}stopPlay();snap();fn();load();render();tlUI()}
@@ -851,7 +878,8 @@ function buildPet(p){
    if(ear==='big'){L.push([2,1],[3,1],[2,2],[2,3],[2,4]);R.push([13,1],[13,2],[13,3],[13,4])}
    else{L.push([3,1],[2,2],[2,3]);R.push([13,1],[13,2],[13,3])}
    put([...L,...R],'B');put(ear==='big'?[[3,2],[3,3],[4,3],[3,4],[12,3]]:[[3,3],[4,3],[3,4],[12,3]],'I');
-  } else if(ear==='fold'){put([[3,3],[4,3],[5,3],[2,4],[3,4],[11,3],[12,3],[13,4]],'B');put([[3,4],[4,4],[12,4]],'R')}
+  } else if(ear==='fold'){/* ears folded forward: short and wide, with a darker fold along the lower edge, so they still read as ears */
+   put([[3,2],[4,2],[5,2],[2,3],[3,3],[4,3],[5,3],[6,3],[11,2],[12,2],[10,3],[11,3],[12,3],[13,3]],'B');put([[3,3],[4,3],[11,3]],'R')}
  } else if(sp==='bird'){
   rows([[4,5,12],[5,4,13],[6,3,13],[7,3,13],[8,3,13],[9,3,13],[10,3,13],[11,3,13],[12,4,12],[13,5,11]],'B');
   T=({short:[[2,12],[2,13],[3,13],[4,13]],long:[[2,11],[2,12],[2,13],[3,13],[4,13],[2,14],[3,14],[4,14]],
@@ -1092,7 +1120,7 @@ fillSel($('p_pat'),PPAT,cap);fillSel($('p_tail'),PTAIL,cap);
 /* Pet hats: the hat art is drawn for the person's head (hat row 3 = just above the eyes), and the pet's head is 2 rows lower,
    so every hat is shifted down PDY rows. Same x, since both heads are drawn turned to the right with the same centre. */
 function applyPetHat(Wn,o,n){const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=((n-16)>>1)+PET_HAT[o.sp||'cat'][0],oy=((n-16)>>1)+PET_HAT[o.sp||'cat'][1];
- hatCells(H).forEach(([x,y,v])=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)Wn[Y*n+X]=v==='N'?'j':v})}
+ let drawn=0;hatCells(H).forEach(([x,y,v])=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n){Wn[Y*n+X]=v==='N'?'j':v;drawn++}});return drawn}
 /* make sure a tall hat (ears, wizard, crown) has canvas above the pet */
 function petHatRoom(){const d=PET_HAT[petSp()]||[0,1];hatFit($('p_hats').value,d[0],d[1],false)}
 function setPetHatUI(o){$('p_hat').checked=!!o.hat;$('p_hats').value=hatDef(o.hatStyle)?o.hatStyle:'cap';$('p_hatc').value=o.hatc||'#474da0';$('p_band').value=o.band||'#ffd65c'}
@@ -1111,7 +1139,8 @@ function petFromUI(){return{sp:petSp(),ears:$('p_ears').value,muzzle:$('p_muz').
  hat:$('p_hat').checked,hatStyle:$('p_hats').value,hatc:$('p_hatc').value,band:$('p_band').value}}
 function setPetUI(b){$('p_ears').value=b.ears;$('p_muz').value=b.muzzle;$('p_pat').value=b.pat;$('p_tail').value=b.tail;$('p_fur').value=b.fluff||0;$('p_base').value=b.base;$('p_mark').value=b.mark;$('p_mark2').value=b.mark2||'#2b2530';$('p_light').value=b.light;$('p_eye').value=b.eye}
 function applyPet(redraw){begin();const o=petFromUI();OO=o;if(o.hat&&(redraw||!W||kind!=='pet'))petHatRoom();else if(!o.hat&&redraw)hatShrink();
- if(redraw||!W||kind!=='pet'){const r=buildPet(o);W=embedPet(r.W,N);if(o.hat)applyPetHat(W,o,N);kind='pet';paintW(r.M)}else{sync();paintW(petColors(o))}}
+ if(redraw||!W||kind!=='pet'){let r=buildPet(o);W=embedPet(r.W,N);/* ears are only left out under a hat that really got drawn; if it can't be, rebuild with the ears */
+  if(o.hat&&!applyPetHat(W,o,N)){r=buildPet(Object.assign({},o,{hat:false}));W=embedPet(r.W,N)}kind='pet';paintW(r.M)}else{sync();paintW(petColors(o))}}
 const petShape=()=>{$('p_breed').value='';applyPet(true)};
 ['p_ears','p_muz','p_pat','p_tail','p_fur','p_tongue','p_blush','p_collar'].forEach(i=>$(i).onchange=petShape);
 $('p_hat').onchange=()=>applyPet(true);
@@ -1282,17 +1311,17 @@ const heColors=()=>heCols($('he_c').value,$('he_b').value);
 function headGuide(){if(HGc)return HGc;const d=sampleDefaults('P14'),o={head:'P14',body:'P14',hairSrc:'P14',skin:CHD.P14.p,glasses:'P14',glc:d.gl,blush:true,hair:d.hair,eye:d.eye,shine:d.shine,shirt:d.shirt,trim:d.trim,pants:d.pants,hat:false},M=charColors(o);
  return HGc=buildChar(o,32).W.map(c=>colorOf(c,M))}
 function hatThumb(H){const c=document.createElement('canvas');c.width=24;c.height=22;const x=c.getContext('2d');
- headGuide().forEach((q,i)=>{if(!q)return;const X=i%32-4,Y=((i/32)|0)-6;if(X>=0&&X<24&&Y>=0&&Y<22){x.globalAlpha=.3;x.fillStyle=q;x.fillRect(X,Y,1,1)}});x.globalAlpha=1;
+ headGuide().forEach((q,i)=>{if(!q)return;const X=i%32-4,Y=(i/32)|0;if(X>=0&&X<24&&Y>=0&&Y<22){x.globalAlpha=.3;x.fillStyle=q;x.fillRect(X,Y,1,1)}});x.globalAlpha=1;
  const M=heCols(H.c[0],H.c[1]),cl=hatClr(H);
- hatCells(H).forEach(([a,b,v])=>{const q=colorOf(v,M),X=a+4,Y=b+10;if(q&&X>=0&&X<24&&Y>=0&&Y<22){x.fillStyle=q;x.fillRect(X,Y,1,1)}});return c}
+ hatCells(H).forEach(([a,b,v])=>{const q=colorOf(v,M),X=a+4,Y=b+8;if(q&&X>=0&&X<24&&Y>=0&&Y<22){x.fillStyle=q;x.fillRect(X,Y,1,1)}});return c}
 const hst=t=>$('hst').textContent=t;
 function hatsUI(){const g=$('hgal');g.innerHTML='';const ids=hatIds();if(!ids.includes(hsel))hsel=ids[0];
  ids.forEach(id=>{const H=hatDef(id),b=document.createElement('button'),s=document.createElement('span');s.textContent=H.n;b.title=H.n;b.className=id===hsel?'on':'';b.appendChild(hatThumb(H));b.appendChild(s);b.onclick=()=>{hsel=id;hatsUI();useHat(id)};b.ondblclick=()=>enterHatEdit(id);g.appendChild(b)});
  const bi=!!HATS[hsel];$('hdl').textContent=bi?'↺ Original':'🗑 Delete';$('hdl').disabled=bi&&!HATOVR[hsel];$('hdl').dataset.sure=''}
 function fillHats(){const v=$('c_hats').value,pv=$('p_hats').value,ids=hatIds();fillSel($('c_hats'),ids,k=>hatDef(k).n);$('c_hats').value=ids.includes(v)?v:'cap';fillSel($('p_hats'),ids,k=>hatDef(k).n);$('p_hats').value=ids.includes(pv)?pv:'cap'}
 function heCells(M){const inv={};HROLES.forEach(r=>{const k=M[r].toLowerCase();if(!inv[k])inv[k]=r});const out=[];
- comp(frames[0]).forEach((c,i)=>{if(c){const k=c.toLowerCase();out.push([i%32-8,((i/32)|0)-16,inv[k]||k])}});return out}
-function heFill(cells,M){const a=Array(1024).fill(null);cells.forEach(([x,y,v])=>{const X=x+8,Y=y+16;if(X>=0&&X<32&&Y>=0&&Y<32)a[Y*32+X]=colorOf(v,M)});return a}
+ comp(frames[0]).forEach((c,i)=>{if(c){const k=c.toLowerCase();out.push([i%32-8,((i/32)|0)-8,inv[k]||k])}});return out}
+function heFill(cells,M){const a=Array(1024).fill(null);cells.forEach(([x,y,v])=>{const X=x+8,Y=y+8;if(X>=0&&X<32&&Y>=0&&Y<32)a[Y*32+X]=colorOf(v,M)});return a}
 const heSig=()=>JSON.stringify([heCells(HE.M),$('he_c').value,$('he_b').value,$('he_clr').checked,$('he_n').value.trim()]);
 function heRoles(){const M=HE.M,r=$('he_roles');r.innerHTML='';HROLES.forEach(k=>{const b=document.createElement('button');b.style.cssText='flex:1;min-width:0;padding:0;height:22px;background:'+M[k];b.title=HRN[k]+' — follows the hat colours';b.onclick=()=>setHex(M[k]);r.appendChild(b)})}
 function enterHatEdit(id){if(HE)return;stopPlay();const H=id?hatDef(id):null,c=H?H.c:['#d8344a','#fefefe'];
@@ -1683,7 +1712,7 @@ const w=document.createElement('div');w.className='hcat';w.tabIndex=0;w.setAttri
 const cv=document.createElement('canvas'),ctx=cv.getContext('2d');w.appendChild(cv);
 img.parentNode.insertBefore(w,img);img.style.display='none';
 const dpr=Math.min(2,window.devicePixelRatio||1),K=CELL*dpr;cv.width=GW*K;cv.height=GH*K;
-const snd=document.createElement('button'),swp=document.createElement('button');snd.className='hsnd';swp.className='hsnd hswp';snd.type=swp.type='button';hero.appendChild(swp);hero.appendChild(snd);
+const snd=document.createElement('button'),swp=document.createElement('button');snd.className='hsnd';swp.className='hsnd hswp';snd.type=swp.type='button';const thm=document.createElement('button');thm.className='hsnd hthm';thm.type='button';hero.appendChild(thm);hero.appendChild(swp);hero.appendChild(snd);
 const SVG=p=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const ICON={on:SVG('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),off:SVG('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6"/>'),swap:SVG('<path d="M4 7h13l-3-3M20 17H7l3 3"/>')};
 swp.innerHTML=ICON.swap;swp.title='Change cat';swp.setAttribute('aria-label','Change cat');
@@ -1879,4 +1908,25 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 
+/* ---------- theme switch: Light (daylight, default) / Dark. The change sweeps out from the button like a sunrise (or sunset). ---------- */
+(function(){
+const bs=[...document.querySelectorAll('#themeb,.hthm')];if(!bs.length)return;
+const SV=p=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC={light:SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),dark:SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')};
+const NM={light:'Light',dark:'Dark'},reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light',AC=null;
+function blip(){let q=false;try{q=localStorage.getItem('sf.catmute')==='1'}catch(e){}if(q||reduce)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const up=t==='light',n=AC.currentTime;[[up?520:700,up?780:420],[up?780:520,up?1170:300]].forEach(([f0,f1],i)=>{const o=AC.createOscillator(),g=AC.createGain(),s0=n+i*.07;o.type='sine';o.frequency.setValueAtTime(f0,s0);o.frequency.exponentialRampToValueAtTime(f1,s0+.12);g.gain.setValueAtTime(.0001,s0);g.gain.exponentialRampToValueAtTime(.035,s0+.01);g.gain.exponentialRampToValueAtTime(.0001,s0+.16);o.connect(g);g.connect(AC.destination);o.start(s0);o.stop(s0+.2)})}catch(e){}}
+function paint(){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sf.theme',t)}catch(e){}
+ bs.forEach(b=>{b.innerHTML=IC[t]+(b.id==='themeb'?'<span>'+NM[t]+'</span>':'');b.title='Switch to '+(t==='light'?'dark':'light')+' mode';b.setAttribute('aria-label',b.title)})}
+function swap(b){
+ t=t==='light'?'dark':'light';blip();
+ const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ const done=()=>bs.forEach(k=>{k.classList.remove('pop');void k.offsetWidth;k.classList.add('pop')});
+ if(!reduce&&document.startViewTransition){
+  const vt=document.startViewTransition(()=>{paint();done()});
+  vt.ready.then(()=>document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)']},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}
+ else{const h=document.documentElement;if(!reduce)h.classList.add('themefx');paint();done();setTimeout(()=>h.classList.remove('themefx'),600)}}
+bs.forEach(b=>{b.onclick=()=>swap(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swap(b)}}});paint();
+})();
 </script></body></html>
