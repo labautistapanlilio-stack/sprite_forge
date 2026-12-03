@@ -480,12 +480,12 @@ function pasteSel(){if(!clip)return toast('Nothing copied yet');snap();sync();co
  sel={x0:ox,y0:oy,x1:Math.min(N-1,ox+clip.w-1),y1:Math.min(N-1,oy+clip.h-1)};setTool('move');render();toast('Pasted. Drag to place it.')}
 /* frames + layers (same layers in every frame) */
 function embedTo(a,from,to,center){const o=Array(to*to).fill(null),ox=(to-from)>>1,oy=center?(to-from)>>1:to-from;for(let y=0;y<from;y++)for(let x=0;x<from;x++){const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<to&&Y<to)o[Y*to+X]=a[y*from+x]}return o}
-const embed=(w,n)=>embedTo(w,16,n);
+const embed=(w,n)=>embedTo(w,16,n,true);
 const embedPet=(w,n)=>embedTo(w,16,n,true);
 function applySize(n){N=n;Z=Math.floor(512/N);cv.width=cv.height=N*Z;$('m1').width=$('m1').height=N;const r=document.documentElement.style;r.setProperty('--n',N);
  $('csz').value=N;$('sbd').textContent=N+' × '+N;if($('szi'))szInfo();fitZoom()}
-function resizeDoc(n,center){if(n===N)return;flush();frames.forEach(f=>f.layers.forEach(l=>{l.px=embedTo(l.px,N,n,center);l.W=l.W&&embedTo(l.W,N,n,center)}));sel=null;applySize(n);load();render();tlUI()}
-function hatRoom(){if(N<32&&($('c_hats').value!=='cap')){snap();resizeDoc(32);toast('Canvas set to 32×32 so the hat has room')}}
+function resizeDoc(n,center=true){if(n===N)return;flush();frames.forEach(f=>f.layers.forEach(l=>{l.px=embedTo(l.px,N,n,center);l.W=l.W&&embedTo(l.W,N,n,center)}));sel=null;applySize(n);load();render();tlUI()}
+function hatRoom(){if(N<32&&($('c_hats').value!=='cap')){snap();resizeDoc(32,true);toast('Canvas set to 32×32 so the hat has room')}}
 function structural(fn){if(HE){toast('Close the hat editor first');return}stopPlay();snap();fn();load();render();tlUI()}
 const nextName=()=>{let n=1;const names=frames[0].layers.map(l=>l.name);while(names.includes('Layer '+n))n++;return 'Layer '+n};
 const blankL=(name,vis)=>({name,vis,px:Array(N*N).fill(null),W:null,CM:null,kind:'art'});
@@ -599,7 +599,7 @@ function hatCells(H){if(H.cells)return H.cells;const m=new Map(),put=(x,y,v)=>m.
  if(H.legacy){const h=CHD[HATSRC].g;for(let y=0;y<4;y++)for(let x=0;x<16;x++){const r=h[y][x];if(r!=='.')put(x,y,HATR[r]||r)}}
  if(H.g)H.g.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')put(c+H.gx,r+H.gy,H.pal&&H.pal[ch]||ch)}));
  (H.s||[]).forEach(([y,x,str])=>[...str].forEach((ch,i)=>{if(ch!=='.')put(x+i,y,ch)}));return[...m.values()]}
-function applyHat(Wn,o,n){const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=(n-16)>>1,oy=n-16,set=(x,y,r)=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)Wn[Y*n+X]=r};
+function applyHat(Wn,o,n){const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=(n-16)>>1,oy=(n-16)>>1,set=(x,y,r)=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)Wn[Y*n+X]=r};
  const cl=hatClr(H);if(cl)for(let y=cl[0];y<=cl[1];y++)for(let x=0;x<16;x++)set(x,y,null);
  hatCells(H).forEach(([x,y,v])=>set(x,y,v))}
 function hatTones(c,b){c=(c||'#474da0').toLowerCase();b=(b||'#ffd65c').toLowerCase();
@@ -617,7 +617,7 @@ const allChar=()=>[...BUILTIN,...USER.filter(p=>p.type==='char').map(p=>p.id)];
 const labelOf=id=>{const p=getPreset(id);return p?p.name:pname(id)};
 const HEADGLS='GHI';
 /* turn any preset (built-in art or one you saved) into clean parts */
-function crop16(w,n){if(n===16)return w.slice();const o=Array(256).fill(null),ox=(n-16)>>1,oy=n-16;for(let y=0;y<16;y++)for(let x=0;x<16;x++)o[y*16+x]=w[(y+oy)*n+x+ox];return o}
+function crop16(w,n){if(n===16)return w.slice();const o=Array(256).fill(null),ox=(n-16)>>1,oy=(n-16)>>1;for(let y=0;y<16;y++)for(let x=0;x<16;x++)o[y*16+x]=w[(y+oy)*n+x+ox];return o}
 function partGrid(id,dep=0){const p=getPreset(id);
  let g=p&&p.W?crop16(p.W,p.n||16):rawBuiltin(id).W;
  const base=p&&p.o&&p.o.hairSrc&&p.o.hairSrc!==id&&dep<4?partGrid(p.o.hairSrc,dep+1):rawBuiltin('P08').W;
@@ -921,7 +921,7 @@ $('c_body').onchange=()=>{bodyFrom($('c_body').value);applyChar(true)};
 $('c_gls').onchange=()=>{if(!$('c_keep').checked)$('c_glc').value=sampleDefaults($('c_gls').value).gl;$('c_gl').checked=true;layer('GHI',11)};
 $('c_eye').oninput=()=>{$('c_shine').value=eyeShine($('c_eye').value);applyChar()};
 $('c_gl').onchange=()=>layer('GHIk',11);$('c_blush').onchange=()=>layer('k',11);
-$('c_hat').onchange=()=>{if($('c_hat').checked)hatRoom();begin();if(!W||kind!=='char'){applyChar(true);return}sync();const o=charFromUI(),old=OO,r=buildChar(o),r0=buildChar({...o,hat:false});OO=o;for(let i=0;i<(N-16+4)*N;i++)W[i]=r0.W[i];hatIdx(old,N).forEach(i=>{W[i]=r0.W[i]});hatIdx(o,N).forEach(i=>{W[i]=r.W[i]});paintW(r.M)};
+$('c_hat').onchange=()=>{if($('c_hat').checked)hatRoom();begin();if(!W||kind!=='char'){applyChar(true);return}sync();const o=charFromUI(),old=OO,r=buildChar(o),r0=buildChar({...o,hat:false});OO=o;for(let i=0;i<(((N-16)>>1)+4)*N;i++)W[i]=r0.W[i];hatIdx(old,N).forEach(i=>{W[i]=r0.W[i]});hatIdx(o,N).forEach(i=>{W[i]=r.W[i]});paintW(r.M)};
 $('c_hats').onchange=()=>{const st=$('c_hats').value;if(!$('c_keep').checked){$('c_hatc').value=hatDef(st).c[0];$('c_band').value=hatDef(st).c[1]}$('c_hat').checked=true;$('c_hat').onchange()};
 ['c_glc','c_hair','c_shine','c_shirt','c_trim','c_pants','c_hatc','c_band'].forEach(i=>$(i).oninput=()=>applyChar());
 $('c_rs').onclick=()=>{const h=$('c_head').value;eyeFrom(h,1);bodyFrom($('c_body').value,1);$('c_hair').value=sampleDefaults(h).hair;$('c_glc').value=sampleDefaults($('c_gls').value).gl;{const hc=hatDef($('c_hats').value).c;$('c_hatc').value=hc[0];$('c_band').value=hc[1]}applyChar()};
@@ -1223,7 +1223,7 @@ function bakeHTML(){if(HE){toast('Close the hat editor first');return}let seed=[
  const html=SRC.slice(0,i+tag.length)+j+SRC.slice(k),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='Sprite_Forge_shared.html';document.body.appendChild(a);a.click();a.remove();
  const m='Downloaded Sprite_Forge_shared.html with all your presets and hats built in as the defaults.';say(m);hst(m);toast(m)}
 /* ---------- project tabs: every tab is its own sprite with its own undo history ---------- */
-function hatIdx(o,n){const s=new Set();if(!o||!o.hat)return s;const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=(n-16)>>1,oy=n-16,cl=hatClr(H),add=(x,y)=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)s.add(Y*n+X)};
+function hatIdx(o,n){const s=new Set();if(!o||!o.hat)return s;const H=hatDef(o.hatStyle||'cap')||HATS.cap,ox=(n-16)>>1,oy=(n-16)>>1,cl=hatClr(H),add=(x,y)=>{const X=x+ox,Y=y+oy;if(X>=0&&Y>=0&&X<n&&Y<n)s.add(Y*n+X)};
  if(cl)for(let y=cl[0];y<=cl[1];y++)for(let x=0;x<16;x++)add(x,y);hatCells(H).forEach(([x,y])=>add(x,y));return s}
 let tabsSig='',tabN=1;
 const tabDoc=()=>{flush();return{v:1,n:N,fi,li,name:SPR,pid:(TABS[TA]||{}).pid,pal:pal.slice(),onion,ms:+$('fps').value||150,fr:frames.map(cloneF)}};
